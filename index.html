@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Удвоение Голды | Официальный Сервис</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="/favicon.png">
+    
+    <style>
+        :root {
+            --bg-primary: #0d0d11;
+            --bg-secondary: #121218;
+            --bg-card: #14141c;
+            --bg-card-hover: #181822;
+            --border-color: #22222a;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a5;
+            --text-muted: #7e7e8a;
+            --accent-gold: #ffcc00;
+            --accent-red: #ff4444;
+            --accent-green: #00ff66;
+            --accent-blue: #0088cc;
+            --gradient-hero: radial-gradient(circle, #251c05 0%, #0d0d11 100%);
+            --shadow-card: 0 15px 30px rgba(0,0,0,0.4);
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #f5f5f7;
+            --bg-secondary: #ffffff;
+            --bg-card: #ffffff;
+            --bg-card-hover: #f0f0f5;
+            --border-color: #e0e0e5;
+            --text-primary: #1a1a1a;
+            --text-secondary: #555555;
+            --text-muted: #888888;
+            --gradient-hero: radial-gradient(circle, #fff8e1 0%, #f5f5f7 100%);
+            --shadow-card: 0 10px 25px rgba(0,0,0,0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            transition: background-color 0.4s, color 0.4s;
+        }
+
+        /* ===== ЛОАДЕР ===== */
+        .loader-wrapper {
+            position: fixed;
+            inset: 0;
+            background: #0d0d11;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 99999;
+            transition: opacity 0.5s, visibility 0.5s;
+        }
+        .loader-hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+        .loader {
+            width: 50px;
+            height: 50px;
+            border: 3px solid #222;
+            border-top-color: #ffcc00;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ===== ХЕДЕР ===== */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            z-index: 9997;
+            padding: 0 20px;
+            transition: background 0.4s, border 0.4s;
+            backdrop-filter: blur(10px);
+            background: rgba(13, 13, 17, 0.85);
+        }
+        [data-theme="light"] .header {
+            background: rgba(255,255,255,0.9);
+        }
+        .header-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 65px;
+        }
+        .logo {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--accent-gold);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .logo-icon { font-size: 1.8rem; }
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+        .online-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--accent-green);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        .online-dot-header {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent-green);
+            animation: pulse 2s infinite;
+        }
+        .theme-toggle {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .theme-toggle:hover { transform: scale(1.1); }
+        .header-btn {
+            background: var(--accent-blue);
+            color: #fff;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+        .header-btn:hover {
+            background: #0099e6;
+            transform: scale(1.05);
+        }
+
+        /* ===== АНИМАЦИИ ===== */
+        @keyframes shine { 100% { left: 125%; } }
+        @keyframes bounce { 0%,20%,50%,80%,100%{transform:translateY(0)} 40%{transform:translateY(-10px)} 60%{transform:translateY(-5px)} }
+        @keyframes glow { 0%,100%{box-shadow:0 0 5px #ff4444,0 0 10px #ff4444,0 0 15px #ff4444} 50%{box-shadow:0 0 10px #ff6666,0 0 20px #ff6666,0 0 30px #ff6666} }
+        @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.05)} }
+        @keyframes countUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+        @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+
+        /* ===== ГЛАВНЫЙ ЭКРАН ===== */
+        .hero-section {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: var(--gradient-hero);
+            padding: 100px 20px 40px;
+            transition: background 0.4s;
+        }
+        .hero-section h1 {
+            font-size: 3.5rem;
+            color: var(--accent-gold);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+            text-shadow: 0 0 25px rgba(255,204,0,0.4);
+        }
+        .hero-subtitle {
+            font-size: 1.4rem;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+        .hero-section p {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            max-width: 700px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        .promo-banner {
+            background: linear-gradient(135deg, #ff4444, #cc0000);
+            border: 2px solid #ff6666;
+            padding: 20px 40px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            animation: glow 2s infinite;
+            position: relative;
+            overflow: hidden;
+        }
+        .promo-banner::before, .promo-banner::after {
+            content: '🎉'; position: absolute; top: 50%; transform: translateY(-50%); font-size: 2rem; animation: pulse 1s infinite;
+        }
+        .promo-banner::before { left: 15px; }
+        .promo-banner::after { right: 15px; animation-delay: 0.5s; }
+        .promo-title {
+            font-size: 2rem; font-weight: 800; color: #fff; text-transform: uppercase; letter-spacing: 2px; text-shadow: 0 0 10px rgba(255,255,255,0.5);
+        }
+        .promo-subtitle { font-size: 1.1rem; color: #ffcccc; margin-top: 5px; }
+        .calc-container {
+            background: var(--bg-card);
+            border: 1px solid rgba(255,204,0,0.25);
+            padding: 30px;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 550px;
+            box-shadow: var(--shadow-card);
+            margin-bottom: 40px;
+            transition: background 0.4s, border 0.4s;
+        }
+        .calc-title { font-size: 1.2rem; color: var(--accent-gold); margin-bottom: 20px; text-transform: uppercase; letter-spacing: 1px; }
+        .mode-toggle { display: flex; justify-content: center; gap: 10px; margin-bottom: 20px; background: var(--bg-card-hover); padding: 5px; border-radius: 12px; border: 1px solid var(--border-color); }
+        .mode-btn { flex: 1; padding: 12px; border: none; border-radius: 8px; background: transparent; color: var(--text-muted); cursor: pointer; font-weight: 600; font-size: 1rem; transition: all 0.3s; position: relative; }
+        .mode-btn.active { background: var(--accent-gold); color: #000; box-shadow: 0 0 15px rgba(255,204,0,0.3); }
+        .mode-btn.first-time.active { background: var(--accent-red); color: #fff; box-shadow: 0 0 15px rgba(255,68,68,0.5); }
+        .mode-btn .badge { position: absolute; top: -8px; right: -8px; background: var(--accent-red); color: #fff; font-size: 0.7rem; padding: 3px 6px; border-radius: 10px; font-weight: bold; animation: pulse 2s infinite; }
+        .calc-inputs { display: flex; justify-content: space-between; gap: 15px; margin-bottom: 20px; }
+        .calc-box { flex: 1; background: var(--bg-card-hover); padding: 15px; border-radius: 12px; border: 1px solid var(--border-color); }
+        .calc-box.result-box { border-color: rgba(0,255,102,0.25); background: rgba(0,255,102,0.05); }
+        .calc-box.result-box.x3 { border-color: rgba(255,68,68,0.25); background: rgba(255,68,68,0.05); }
+        .calc-box label { display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px; text-transform: uppercase; }
+        .calc-box input { width: 100%; background: transparent; border: none; color: var(--text-primary); font-size: 1.5rem; font-weight: bold; text-align: center; outline: none; }
+        .calc-box input::-webkit-outer-spin-button, .calc-box input::-webkit-inner-spin-button { -webkit-appearance: none; appearance: none; margin: 0; }
+        .range-slider { width: 100%; -webkit-appearance: none; appearance: none; background: #2d2d3d; height: 6px; border-radius: 5px; outline: none; }
+        .range-slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 20px; height: 20px; border-radius: 50%; background: var(--accent-gold); cursor: pointer; box-shadow: 0 0 10px var(--accent-gold); }
+        .range-slider::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: var(--accent-gold); cursor: pointer; box-shadow: 0 0 10px var(--accent-gold); border: none; }
+        .scroll-hint { font-size: 1rem; color: var(--accent-gold); opacity: 0.7; animation: bounce 2s infinite; cursor: pointer; }
+
+        /* ===== СЕКЦИЯ ВЫПЛАТ ===== */
+        .payout-section {
+            padding: 60px 20px;
+            background: var(--bg-secondary);
+            text-align: center;
+            border-top: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+            transition: background 0.4s;
+        }
+        .payout-container { max-width: 700px; margin: 0 auto; }
+        .payout-icon { font-size: 3rem; margin-bottom: 15px; animation: float 3s ease-in-out infinite; }
+        .payout-title { font-size: 1.1rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 10px; }
+        .payout-amount {
+            font-size: 3.5rem;
+            font-weight: 900;
+            color: var(--accent-gold);
+            text-shadow: 0 0 20px rgba(255,204,0,0.3);
+            font-variant-numeric: tabular-nums;
+        }
+        .payout-sub { color: var(--text-secondary); margin-top: 8px; font-size: 0.95rem; }
+
+        /* ===== СТАТИСТИКА ===== */
+        .stats-section { padding: 100px 20px; background-color: var(--bg-secondary); border-top: 1px solid var(--border-color); transition: background 0.4s; }
+        .stats-grid { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; }
+        .card { background: var(--bg-card); padding: 35px 25px; border-radius: 16px; text-align: center; border: 1px solid var(--border-color); box-shadow: var(--shadow-card); transition: all 0.3s ease; }
+        .card:hover { transform: translateY(-5px); border-color: var(--accent-gold); }
+        .value { font-size: 3rem; font-weight: 800; margin-bottom: 10px; }
+        .value.live-online { color: var(--accent-green); text-shadow: 0 0 15px rgba(0,255,102,0.3); }
+        .value.stars { color: #ffaa00; }
+        .label { font-size: 1rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+
+        /* ===== ГАРАНТИИ ===== */
+        .guarantees-section {
+            padding: 80px 20px;
+            background: var(--bg-primary);
+            border-top: 1px solid var(--border-color);
+            transition: background 0.4s;
+        }
+        .guarantees-grid {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            text-align: center;
+        }
+        .guarantee-item {
+            padding: 30px 20px;
+            border-radius: 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            transition: all 0.3s;
+        }
+        .guarantee-item:hover { transform: translateY(-5px); border-color: var(--accent-gold); }
+        .guarantee-icon { font-size: 3rem; margin-bottom: 15px; }
+        .guarantee-title { font-weight: 700; font-size: 1.1rem; margin-bottom: 10px; color: var(--text-primary); }
+        .guarantee-text { color: var(--text-secondary); font-size: 0.9rem; line-height: 1.5; }
+
+        /* ===== ОТЗЫВЫ ===== */
+        .reviews-section { padding: 100px 20px; background: var(--bg-primary); max-width: 1100px; margin: 0 auto; }
+        .section-title { text-align: center; font-size: 2.2rem; color: var(--accent-gold); margin-bottom: 50px; text-transform: uppercase; }
+        .reviews-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; }
+        .review-card { background: var(--bg-card); border: 1px solid var(--border-color); padding: 25px; border-radius: 16px; transition: background 0.4s; }
+        .review-header { display: flex; align-items: center; gap: 15px; margin-bottom: 15px; }
+        .review-avatar { width: 45px; height: 45px; border-radius: 50%; background: #2a2a3a; display: flex; align-items: center; justify-content: center; font-weight: bold; color: var(--accent-gold); border: 1px solid rgba(255,204,0,0.3); }
+        .review-name { font-weight: bold; font-size: 1.1rem; }
+        .review-stars { color: #ffaa00; font-size: 0.9rem; margin-top: 3px; }
+        .review-text { color: var(--text-secondary); line-height: 1.5; font-size: 0.95rem; }
+
+        /* ===== ПОДДЕРЖКА ===== */
+        .support-section { padding: 80px 20px; background: var(--bg-primary); text-align: center; }
+        .support-container { max-width: 600px; margin: 0 auto; background: var(--bg-card); border: 1px solid rgba(0,136,204,0.25); padding: 40px; border-radius: 20px; box-shadow: var(--shadow-card); transition: background 0.4s; }
+        .support-icon { font-size: 4rem; margin-bottom: 20px; animation: pulse 2s infinite; }
+        .support-title { font-size: 1.8rem; color: var(--accent-gold); margin-bottom: 15px; text-transform: uppercase; }
+        .support-text { color: var(--text-secondary); line-height: 1.6; margin-bottom: 30px; font-size: 1.1rem; }
+        .support-features { display: flex; justify-content: center; gap: 30px; margin-bottom: 30px; flex-wrap: wrap; }
+        .support-feature { text-align: center; color: var(--text-muted); }
+        .support-feature-icon { font-size: 2rem; margin-bottom: 10px; }
+        .support-feature-text { font-size: 0.9rem; line-height: 1.4; }
+        .support-btn {
+            position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 10px;
+            background: var(--accent-blue); color: #fff; text-decoration: none; padding: 18px 50px;
+            font-size: 1.2rem; font-weight: 700; border-radius: 50px;
+            box-shadow: 0 10px 30px rgba(0,136,204,0.4); transition: all 0.3s ease;
+        }
+        .support-btn::after {
+            content: ''; position: absolute; top: 0; left: -50%; width: 30%; height: 100%;
+            background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.3) 50%, rgba(255,255,255,0) 100%);
+            transform: skewX(-25deg); animation: shine 3s infinite;
+        }
+        .support-btn:hover { background: #0099e6; transform: scale(1.05); box-shadow: 0 15px 40px rgba(0,136,204,0.6); }
+
+        /* ===== FAQ ===== */
+        .faq-section { padding: 100px 20px; background: var(--bg-secondary); border-top: 1px solid var(--border-color); transition: background 0.4s; }
+        .faq-container { max-width: 800px; margin: 0 auto; }
+        .faq-item { background: var(--bg-card); border: 1px solid var(--border-color); margin-bottom: 15px; border-radius: 12px; overflow: hidden; }
+        .faq-question { padding: 20px; font-weight: 600; cursor: pointer; display: flex; justify-content: space-between; align-items: center; transition: background 0.3s; }
+        .faq-question:hover { background: var(--bg-card-hover); }
+        .faq-answer { padding: 0 20px; max-height: 0; overflow: hidden; transition: all 0.3s ease-out; color: var(--text-secondary); line-height: 1.6; }
+        .faq-item.active .faq-answer { padding: 0 20px 20px 20px; max-height: 200px; }
+        .faq-icon { transition: transform 0.3s; }
+        .faq-item.active .faq-icon { transform: rotate(180deg); }
+
+        /* ===== ФИНАЛ ===== */
+        .action-section { padding: 120px 20px; text-align: center; background: linear-gradient(180deg, var(--bg-secondary) 0%, var(--bg-primary) 100%); }
+        .action-section h2 { font-size: 2.5rem; margin-bottom: 35px; }
+        .tg-link {
+            position: relative; overflow: hidden; display: inline-flex; align-items: center;
+            background: var(--accent-blue); color: #fff; text-decoration: none; padding: 20px 60px;
+            font-size: 1.3rem; font-weight: 700; border-radius: 50px;
+            box-shadow: 0 10px 30px rgba(0,136,204,0.4); transition: all 0.3s ease;
+        }
+        .tg-link::after {
+            content: ''; position: absolute; top: 0; left: -50%; width: 30%; height: 100%;
+            background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.3) 50%, rgba(255,255,255,0) 100%);
+            transform: skewX(-25deg); animation: shine 3s infinite;
+        }
+        .tg-link:hover { background: #0099e6; transform: scale(1.05); }
+
+        /* ===== POPUP УХОДА ===== */
+        .exit-popup-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 99998;
+            display: none; align-items: center; justify-content: center;
+        }
+        .exit-popup-overlay.active { display: flex; }
+        .exit-popup {
+            background: var(--bg-card); border: 1px solid var(--border-color);
+            padding: 40px; border-radius: 20px; text-align: center; max-width: 450px; width: 90%;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5); animation: countUp 0.4s ease;
+        }
+        .exit-popup h3 { color: var(--accent-gold); font-size: 1.6rem; margin-bottom: 15px; }
+        .exit-popup p { color: var(--text-secondary); margin-bottom: 25px; line-height: 1.5; }
+        .exit-popup-buttons { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+        .exit-popup-btn {
+            padding: 14px 28px; border-radius: 30px; font-weight: 700; cursor: pointer;
+            text-decoration: none; font-size: 0.95rem; transition: all 0.3s; border: none;
+        }
+        .exit-popup-btn.stay { background: var(--accent-blue); color: #fff; }
+        .exit-popup-btn.stay:hover { background: #0099e6; }
+        .exit-popup-btn.leave { background: transparent; color: var(--text-muted); border: 1px solid var(--border-color); }
+        .exit-popup-btn.leave:hover { background: var(--bg-card-hover); }
+
+        /* ===== ЖИВЫЕ УВЕДОМЛЕНИЯ ===== */
+        .live-notify {
+            position: fixed; bottom: -100px; left: 20px;
+            background: var(--bg-card); border: 1px solid rgba(0,255,102,0.25);
+            padding: 15px 20px; border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+            display: flex; align-items: center; gap: 15px;
+            transition: bottom 0.5s ease-in-out; z-index: 9999;
+        }
+        .live-notify.show { bottom: 20px; }
+        .live-notify.x3-notify { border-color: rgba(255,68,68,0.25); background: rgba(255,68,68,0.05); }
+        .notify-indicator { width: 10px; height: 10px; background: var(--accent-green); border-radius: 50%; box-shadow: 0 0 8px var(--accent-green); }
+        .x3-notify .notify-indicator { background: var(--accent-red); box-shadow: 0 0 8px var(--accent-red); }
+        .notify-text { font-size: 0.9rem; color: var(--text-secondary); }
+        .notify-text b { color: var(--accent-gold); }
+        .x3-notify .notify-text b { color: #ff6666; }
+
+        @media (max-width: 600px) {
+            .hero-section h1 { font-size: 2.2rem; }
+            .header-btn { padding: 8px 15px; font-size: 0.8rem; }
+            .online-badge { display: none; }
+            .payout-amount { font-size: 2.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Лоадер -->
+    <div class="loader-wrapper" id="loader">
+        <div class="loader"></div>
+    </div>
+
+    <!-- Хедер -->
+    <header class="header">
+        <div class="header-inner">
+            <a href="#" class="logo">
+                <span class="logo-icon">🪙</span> GoldX2
+            </a>
+            <div class="header-right">
+                <div class="online-badge">
+                    <span class="online-dot-header"></span>
+                    <span id="headerOnline">1847</span> онлайн
+                </div>
+                <button class="theme-toggle" id="themeToggle" title="Сменить тему">🌓</button>
+                <a href="https://t.me/KartelSupport_Bot" target="_blank" class="header-btn">🤖 Бот</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Главный экран -->
+    <section class="hero-section" id="hero">
+        <h1>Мгновенное удвоение голды</h1>
+        <div class="hero-subtitle">Работаем 24/7 по всему миру</div>
+        <p>Первый полностью автоматизированный сервис по безопасному удвоению золота в любимых играх.</p>
+        <div class="promo-banner">
+            <div class="promo-title">🔥 Акция для новичков! 🔥</div>
+            <div class="promo-subtitle">Первый раз — удвоение x3 вместо x2!</div>
+        </div>
+        <div class="calc-container">
+            <div class="calc-title">🧮 Калькулятор удвоения</div>
+            <div class="mode-toggle">
+                <button class="mode-btn active" onclick="switchMode('standard', this)">Обычный (x2)</button>
+                <button class="mode-btn first-time" onclick="switchMode('first', this)">Первый раз (x3) <span class="badge">-50%</span></button>
+            </div>
+            <div class="calc-inputs">
+                <div class="calc-box"><label>У вас есть</label><input type="number" id="inputGold" value="1000" min="1"></div>
+                <div class="calc-box result-box" id="resultBox"><label>Вы получите (<span id="multiplierLabel">x2</span>)</label><input type="text" id="outputGold" value="2000" readonly></div>
+            </div>
+            <input type="range" id="goldSlider" class="range-slider" min="1" max="100000" value="1000" step="100">
+        </div>
+        <div class="scroll-hint" onclick="document.getElementById('payout').scrollIntoView({behavior:'smooth'})">Листайте вниз ▼</div>
+    </section>
+
+    <!-- Счётчик выплат -->
+    <section class="payout-section" id="payout">
+        <div class="payout-container">
+            <div class="payout-icon">💰</div>
+            <div class="payout-title">Всего выплачено голды</div>
+            <div class="payout-amount" id="totalPayout">2,847,391</div>
+            <div class="payout-sub">Сумма растёт с каждым удвоением</div>
+        </div>
+    </section>
+
+    <!-- Статистика -->
+    <section class="stats-section">
+        <div class="stats-grid">
+            <div class="card"><div class="value live-online" id="onlineCounter">1847</div><div class="label">Сейчас на сайте</div></div>
+            <div class="card"><div class="value stars">523</div><div class="label">Честных отзыва</div></div>
+            <div class="card"><div class="value stars">⭐ 4.7</div><div class="label">Средний балл</div></div>
+        </div>
+    </section>
+
+    <!-- Гарантии -->
+    <section class="guarantees-section">
+        <h2 class="section-title">Наши гарантии</h2>
+        <div class="guarantees-grid">
+            <div class="guarantee-item">
+                <div class="guarantee-icon">🔒</div>
+                <div class="guarantee-title">100% безопасно</div>
+                <div class="guarantee-text">За всё время ни одного бана. Алгоритмы имитируют поведение живого игрока.</div>
+            </div>
+            <div class="guarantee-item">
+                <div class="guarantee-icon">⚡</div>
+                <div class="guarantee-title">Мгновенные выплаты</div>
+                <div class="guarantee-text">Голда приходит за 30 секунд. Максимальная задержка — 5 минут.</div>
+            </div>
+            <div class="guarantee-item">
+                <div class="guarantee-icon">💯</div>
+                <div class="guarantee-title">Возврат при ошибке</div>
+                <div class="guarantee-text">Если что-то пойдёт не так — вернём голду в двойном размере.</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Отзывы -->
+    <section class="reviews-section">
+        <h2 class="section-title">Что говорят игроки</h2>
+        <div class="reviews-grid">
+            <div class="review-card"><div class="review-header"><div class="review-avatar">А</div><div><div class="review-name">Алексей</div><div class="review-stars">★★★★★</div></div></div><div class="review-text">Первый раз дали x3! Сначала думал, что это развод. Но голда реально пришла через 3 минуты! Теперь мой любимый сервис.</div></div>
+            <div class="review-card"><div class="review-header"><div class="review-avatar">М</div><div><div class="review-name">Марина</div><div class="review-stars">★★★★★</div></div></div><div class="review-text">Утроила 5000 голды по акции! Без проблем. Очень вежливая поддержка, спасибо!</div></div>
+            <div class="review-card"><div class="review-header"><div class="review-avatar">Д</div><div><div class="review-name">Дмитрий</div><div class="review-stars">★★★★★</div></div></div><div class="review-text">Пользуюсь уже месяц. Первый раз был x3, потом x2. Всё честно и быстро. Баланс пополняют моментально.</div></div>
+        </div>
+    </section>
+
+    <!-- Поддержка -->
+    <section class="support-section">
+        <h2 class="section-title">Нужна помощь?</h2>
+        <div class="support-container">
+            <div class="support-icon">🤖</div>
+            <div class="support-title">Техническая поддержка 24/7</div>
+            <div class="support-text">Наш бот всегда на связи! Отвечает мгновенно в любое время суток.</div>
+            <div class="support-features">
+                <div class="support-feature"><div class="support-feature-icon">⚡</div><div class="support-feature-text">Мгновенный ответ</div></div>
+                <div class="support-feature"><div class="support-feature-icon">🔒</div><div class="support-feature-text">Конфиденциально</div></div>
+                <div class="support-feature"><div class="support-feature-icon">💬</div><div class="support-feature-text">24/7 онлайн</div></div>
+            </div>
+            <a href="https://t.me/KartelSupport_Bot" target="_blank" class="support-btn">🤖 Написать боту</a>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="faq-section">
+        <h2 class="section-title">Частые вопросы</h2>
+        <div class="faq-container">
+            <div class="faq-item"><div class="faq-question" onclick="toggleFaq(this)"><span>🔒 Безопасно ли это? Меня не забанят?</span><span class="faq-icon">▼</span></div><div class="faq-answer">Мы используем уникальные алгоритмы, которые полностью имитируют поведение живого игрока. За всё время работы сервиса ни один аккаунт не был заблокирован.</div></div>
+            <div class="faq-item"><div class="faq-question" onclick="toggleFaq(this)"><span>⏱ Как быстро приходит голда?</span><span class="faq-icon">▼</span></div><div class="faq-answer">Обычно перевод занимает от 30 секунд до 5 минут. В пиковые часы возможна задержка до 10 минут.</div></div>
+            <div class="faq-item"><div class="faq-question" onclick="toggleFaq(this)"><span>🎁 Как получить бонус x3 для новичков?</span><span class="faq-icon">▼</span></div><div class="faq-answer">Бонус x3 автоматически применяется при первом обращении. Просто напишите нашему боту @KartelSupport_Bot, и он активирует акцию для вашего первого перевода!</div></div>
+            <div class="faq-item"><div class="faq-question" onclick="toggleFaq(this)"><span>🤖 Как связаться с поддержкой?</span><span class="faq-icon">▼</span></div><div class="faq-answer">Напишите нашему боту в Telegram: @KartelSupport_Bot. Бот работает автоматически 24/7 и отвечает мгновенно!</div></div>
+            <div class="faq-item"><div class="faq-question" onclick="toggleFaq(this)"><span>❓ Есть ли скрытые комиссии?</span><span class="faq-icon">▼</span></div><div class="faq-answer">Нет, вы получаете ровно в 2 (или 3 для первого раза) раза больше, чем передаёте. Мы зарабатываем на партнёрских программах, поэтому для вас сервис абсолютно бесплатен.</div></div>
+        </div>
+    </section>
+
+    <!-- Финал -->
+    <section class="action-section">
+        <h2>Готовы удвоить свою голду?</h2>
+        <p style="color: #ff4444; font-size: 1.3rem; margin-bottom: 20px; font-weight: bold;">🎉 Новичкам — утроение первой суммы!</p>
+        <a href="https://t.me/Kartel_fz" target="_blank" class="tg-link">✈️ Удвоить голду</a>
+    </section>
+
+    <!-- Попап при уходе -->
+    <div class="exit-popup-overlay" id="exitPopup">
+        <div class="exit-popup">
+            <h3>🎁 Подожди!</h3>
+            <p>У тебя остался <b style="color:#ff4444;">бонус x3</b> для первого раза! Не упусти возможность утроить свою голду прямо сейчас.</p>
+            <div class="exit-popup-buttons">
+                <button class="exit-popup-btn stay" onclick="closeExitPopup()">Остаться и удвоить</button>
+                <button class="exit-popup-btn leave" onclick="allowExit()">Всё равно уйти</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Живое уведомление -->
+    <div class="live-notify" id="liveNotify">
+        <span class="notify-indicator"></span>
+        <span class="notify-text" id="notifyMessage"></span>
+    </div>
+
+    <script>
+        // ===== ЛОАДЕР =====
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('loader').classList.add('loader-hidden');
+            }, 600);
+        });
+
+        // ===== ТЕМА =====
+        const themeToggle = document.getElementById('themeToggle');
+        const html = document.documentElement;
+        
+        // Проверяем сохранённую тему или системную
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme) {
+            html.setAttribute('data-theme', savedTheme);
+        } else if (window.matchMedia('(prefers-color-scheme: light)').matches) {
+            html.setAttribute('data-theme', 'light');
+        }
+
+        // Слушаем системную тему
+        window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', (e) => {
+            if (!localStorage.getItem('theme')) {
+                html.setAttribute('data-theme', e.matches ? 'light' : 'dark');
+            }
+        });
+
+        themeToggle.addEventListener('click', () => {
+            const current = html.getAttribute('data-theme');
+            const next = current === 'light' ? 'dark' : 'light';
+            html.setAttribute('data-theme', next);
+            localStorage.setItem('theme', next);
+        });
+
+        // ===== КАЛЬКУЛЯТОР =====
+        let currentMode = 'standard';
+        const slider = document.getElementById('goldSlider');
+        const inputGold = document.getElementById('inputGold');
+        const outputGold = document.getElementById('outputGold');
+        const multiplierLabel = document.getElementById('multiplierLabel');
+        const resultBox = document.getElementById('resultBox');
+
+        function getMultiplier() { return currentMode === 'first' ? 3 : 2; }
+        function updateCalculator(value) {
+            const mult = getMultiplier();
+            inputGold.value = value;
+            outputGold.value = value * mult;
+            slider.value = value;
+            multiplierLabel.textContent = 'x' + mult;
+            resultBox.classList.toggle('x3', currentMode === 'first');
+        }
+        slider.addEventListener('input', e => updateCalculator(e.target.value));
+        inputGold.addEventListener('input', e => {
+            let val = parseInt(e.target.value) || 1;
+            if (val > 100000) val = 100000;
+            if (val < 1) val = 1;
+            updateCalculator(val);
+        });
+        function switchMode(mode, btn) {
+            currentMode = mode;
+            document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            updateCalculator(parseInt(inputGold.value) || 1000);
+        }
+
+        // ===== СЧЁТЧИК ВЫПЛАТ (анимированный) =====
+        const payoutEl = document.getElementById('totalPayout');
+        let totalPayout = 2847391;
+        function animatePayout() {
+            const increment = Math.floor(Math.random() * 5000) + 1000;
+            totalPayout += increment;
+            payoutEl.textContent = totalPayout.toLocaleString();
+            const next = Math.floor(Math.random() * 3000) + 2000;
+            setTimeout(animatePayout, next);
+        }
+        animatePayout();
+
+        // ===== ОНЛАЙН =====
+        const onlineEl = document.getElementById('onlineCounter');
+        const headerOnlineEl = document.getElementById('headerOnline');
+        let currentOnline = Math.floor(Math.random() * (3000 - 900 + 1)) + 900;
+        function updateOnline() {
+            const change = Math.floor(Math.random() * 5) + 1;
+            const direction = Math.random() > 0.5 ? 1 : -1;
+            currentOnline += change * direction;
+            if (currentOnline > 3000) currentOnline = 3000;
+            if (currentOnline < 900) currentOnline = 900;
+            onlineEl.textContent = currentOnline;
+            headerOnlineEl.textContent = currentOnline;
+            setTimeout(updateOnline, Math.floor(Math.random() * 4000) + 1000);
+        }
+        updateOnline();
+
+        // ===== FAQ =====
+        function toggleFaq(el) { el.parentElement.classList.toggle('active'); }
+
+        // ===== POPUP ПРИ УХОДЕ =====
+        let exitIntentShown = false;
+        const exitPopup = document.getElementById('exitPopup');
+        document.addEventListener('mouseout', (e) => {
+            if (!exitIntentShown && e.clientY <= 0 && e.relatedTarget === null) {
+                exitIntentShown = true;
+                exitPopup.classList.add('active');
+            }
+        });
+        function closeExitPopup() {
+            exitPopup.classList.remove('active');
+        }
+        function allowExit() {
+            exitPopup.classList.remove('active');
+            // Можно реально закрыть вкладку, но браузеры блокируют window.close()
+            // Поэтому просто скрываем попап
+        }
+        exitPopup.addEventListener('click', (e) => {
+            if (e.target === exitPopup) exitPopup.classList.remove('active');
+        });
+
+        // ===== ЖИВЫЕ УВЕДОМЛЕНИЯ =====
+        const names = ['Player123','GoldMaster','xX_Dragon_Xx','LuckyDuck','ShadowFiend','ArcaneWizard','SilverKnight','DarkQueen','NewPlayer','FirstTimer'];
+        const notifyDiv = document.getElementById('liveNotify');
+        const notifyMsg = document.getElementById('notifyMessage');
+        function showRandomNotification() {
+            const randomName = names[Math.floor(Math.random() * names.length)];
+            const randomGold = Math.floor(Math.random() * 9000) + 1000;
+            const isX3 = Math.random() < 0.3;
+            if (isX3) {
+                notifyMsg.innerHTML = `<b>${randomName}</b> впервые утроил <b>${(randomGold*3).toLocaleString()}</b> голды! 🎉`;
+                notifyDiv.classList.add('x3-notify');
+            } else {
+                notifyMsg.innerHTML = `<b>${randomName}</b> только что удвоил <b>${(randomGold*2).toLocaleString()}</b> голды!`;
+                notifyDiv.classList.remove('x3-notify');
+            }
+            notifyDiv.classList.add('show');
+            setTimeout(() => notifyDiv.classList.remove('show'), 4000);
+            setTimeout(showRandomNotification, Math.floor(Math.random() * 8000) + 7000);
+        }
+        setTimeout(showRandomNotification, 3000);
+    </script>
+</body>
+</html>
